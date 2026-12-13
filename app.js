@@ -31,6 +31,7 @@
     <form id="searchForm"><label class="filter-label" for="searchInput">SEARCH / 題目搜尋</label><input class="search-input" id="searchInput" placeholder="如 photon, Auger, PCE" value="${esc(st.query)}"><button class="button-secondary button-sm" style="width:100%;margin-top:8px" type="submit">搜尋題目</button></form>
     <button class="button-quiet button-sm" data-action="clearFilters">清除所有篩選 ↺</button>
   </div><div class="thin-sep"></div><h3>學習方法</h3><div class="hint">先選答案，再按「確認」。全部為四選一。所有解釋附講義 PDF 頁碼。</div></div>`}
+  function bookButton(id){return `<button class="button-secondary button-sm" data-action="bookmark" data-id="${esc(id)}">${st.bookmarks.includes(id)?"★ 已收藏":"☆ 收藏題目"}</button>`}
   function innerQuestion(q,opts={}){
     const mode=opts.exam?'exam':'practice',result=opts.exam?Boolean(st.exam?.submitted):Boolean(st.checked[q.id]);
     const answer=opts.exam?(st.exam?.answers[q.id]??''):(q.type==='short'?(st.drafts[q.id]??''):(st.answers[q.id]??''));
@@ -64,7 +65,7 @@
     let top=header('QUESTION COLLECTION · 2026',title,subtitle)+(st.view==='practice'?statBar():'');
     if(pool.length===0)return top+`<div class="main-grid"><div>${emptyState(st.view==='wrong'?'目前沒有待重練的錯題！':'目前沒有符合篩選的題目。')}</div>${controlFilters()}</div>`;
     st.index=Math.min(Math.max(0,st.index),pool.length-1);let q=pool[st.index];let prev=st.index>0,next=st.index<pool.length-1;
-    return top+`<div class="main-grid"><div><div class="navigator"><span class="question-index">第 <strong>${st.index+1}</strong> / ${pool.length} 題 <span class="mini-muted">· ${st.view==='wrong'?'錯題模式':'自由練習'}</span></span><div class="arrows"><button class="little-square" data-action="prev" ${prev?'':'disabled'} aria-label="上一題">←</button><button class="little-square" data-action="next" ${next?'':'disabled'} aria-label="下一題">→</button></div></div><div class="panel question-panel">${innerQuestion(q)}</div><div class="focus-box"><span class="kbd">←</span><span class="kbd">→</span> 切換題目 <span class="kbd">1–4</span> 選擇選項 <span class="kbd">Enter</span> 確認答案</div></div>${controlFilters()}</div>`;
+    return top+`<div class="main-grid"><div><div class="navigator"><span class="question-index">第 <strong>${st.index+1}</strong> / ${pool.length} 題 <span class="mini-muted">· ${st.view==='wrong'?'錯題模式':'自由練習'}</span></span><div class="arrows"><input id="jumpQuestion" aria-label="跳至題號" type="number" min="1" max="${pool.length}" value="${st.index+1}" style="width:65px"/><button class="button-secondary button-sm" data-action="goto">跳題</button><button class="little-square" data-action="prev" ${prev?'':'disabled'} aria-label="上一題">←</button><button class="little-square" data-action="next" ${next?'':'disabled'} aria-label="下一題">→</button></div></div><div class="panel question-panel">${innerQuestion(q)}<div class="q-actions"><button class="button-secondary" data-action="prev" ${prev?'':'disabled'}>← 上一題</button><button class="button-primary" data-action="next" ${next?'':'disabled'}>下一題 →</button></div></div><div class="focus-box"><span class="kbd">←</span><span class="kbd">→</span> 切換題目 <span class="kbd">1–4</span> 選擇選項 <span class="kbd">Enter</span> 確認答案</div></div>${controlFilters()}</div>`;
   }
   function emptyState(msg){return `<div class="empty"><div class="symbol">☀</div><h3>${esc(msg)}</h3><p>你可以重新調整題型、章節或搜尋文字，或繼續挑戰其他主題。</p><button class="button-primary" data-action="clearFilters">重設篩選條件</button></div>`}
   function renderExam(){
@@ -83,7 +84,7 @@
   function renderProgress(){let s=stats();let per=CHAPTERS.map((c,i)=>{let arr=QUESTIONS.filter(q=>q.chapter===i+1);let attempts=arr.filter(q=>st.records[q.id]);let right=attempts.filter(q=>st.records[q.id].status==='correct');return{c,n:arr.length,attempted:attempts.length,correct:right.length,rate:attempts.length?Math.round(right.length/attempts.length*100):0}});
    return header('LEARNING ANALYTICS','你的學習 <em>Progress.</em>','正確率統計以每題最近一次評分為準；練習紀錄只儲存在目前裝置的瀏覽器。')+statBar()+`<div class="panel" style="padding:20px;overflow:auto"><h2 style="margin:0 0 12px;font-size:16px">章節掌握狀況</h2><table class="progress-table"><thead><tr><th>主題</th><th>已練 / 總題</th><th>答對</th><th>當前正確率</th></tr></thead><tbody>${per.map((a,i)=>`<tr><td><button class="source-link" data-action="jumpChapter" data-chapter="${i+1}">${esc(a.c)}</button></td><td>${a.attempted} / ${a.n}</td><td>${a.correct}</td><td>${a.rate}%</td></tr>`).join('')}</tbody></table></div><div class="insight" style="margin:17px 0"><div class="insight-card"><strong>重練你的錯題</strong><p>已累積 ${s.wrong} 題待重練。答對後會從錯題清單移出，適合考前針對弱點複習。</p><button class="button-secondary button-sm" data-action="jumpWrong">前往錯題庫 →</button></div><div class="insight-card"><strong>保留與轉移進度</strong><p>資料不會上傳到 GitHub；你可以匯出 JSON，在別的瀏覽器匯入繼續使用。</p><div class="right-actions"><button class="button-secondary button-sm" data-action="export">匯出進度</button><button class="button-secondary button-sm" data-action="import">匯入進度</button></div></div></div><div class="right-actions" style="margin:25px 0"><button class="button-quiet button-sm danger" data-action="clearProgress">清除本裝置所有練習紀錄</button></div>`}
   function render(){renderNav();switch(st.view){case'practice':case'wrong':main.innerHTML=renderPractice();break;case'exam':main.innerHTML=renderExam();break;case'notes':main.innerHTML=renderNotes();break;case'progress':main.innerHTML=renderProgress();break;}save();}
-  function navigate(v){st.view=v;st.index=0;qs('sidebar').classList.remove('mobile-show');let overlay=qs('mobileOverlay');if(overlay)overlay.remove();render();window.scrollTo({top:0,behavior:'instant'})}
+  function navigate(v){st.view=v;st.index=0;if(v==='practice'){st.chapter=0;st.type='all';st.difficulty='all';st.query='';}qs('sidebar').classList.remove('mobile-show');let overlay=qs('mobileOverlay');if(overlay)overlay.remove();render();window.scrollTo({top:0,behavior:'instant'})}
   function setRecord(id,ok,answer,manual=false){let old=st.records[id]||{};st.records[id]={...old,status:ok?'correct':'wrong',time:new Date().toISOString(),answer:String(answer??''),manual,attempts:(old.attempts||0)+1};st.wrong=st.wrong.filter(x=>x!==id);if(!ok)st.wrong.push(id)}
   function practiceCheck(id){let q=lookup[id],a=q.type==='short'?(st.drafts[id]||''):st.answers[id];if(q.type==='mc' && String(a??'')===''){toast('請先選擇一個答案。');return}if(q.type==='calc'&&(!String(a??'').trim()||!Number.isFinite(parseFloat(a)))){toast('請先輸入數字答案。');return}st.checked[id]=true;if(q.type==='mc')setRecord(id,Number(a)===q.answer,a);if(q.type==='calc')setRecord(id,Math.abs(parseFloat(a)-q.answer)<=q.tolerance,a);render()}
   function choice(id,v){if(st.view==='exam'){if(st.exam?.submitted)return;st.exam.answers[id]=String(v)}else{if(st.checked[id])return;st.answers[id]=String(v)}render()}
@@ -100,6 +101,7 @@
     case'check':practiceCheck(id);break;
     case'retry':st.checked[id]=false;delete st.answers[id];delete st.drafts[id];render();break;
     case'bookmark':st.bookmarks=st.bookmarks.includes(id)?st.bookmarks.filter(x=>x!==id):[...st.bookmarks,id];render();toast(st.bookmarks.includes(id)?'已收藏題目':'已取消收藏');break;
+    case'goto':st.index=Math.max(0,Math.min(getPool().length-1,(Number(qs('jumpQuestion').value)||1)-1));render();break;
     case'next':st.index++;render();window.scrollTo({top:0,behavior:'instant'});break;
     case'prev':st.index--;render();window.scrollTo({top:0,behavior:'instant'});break;
     case'clearFilters':st.chapter=0;st.type='all';st.difficulty='all';st.query='';st.index=0;render();break;
@@ -115,7 +117,7 @@
     case'examNext':st.exam.index++;render();break;
     case'examPrev':st.exam.index--;render();break;
     case'examGoto':st.exam.index=Number(e.dataset.index);render();break;
-    case'jumpChapter':st.chapter=Number(e.dataset.chapter);navigate('practice');break;
+    case'jumpChapter':navigate('practice');st.chapter=Number(e.dataset.chapter);render();break;
     case'jumpWrong':st.chapter=0;st.type='all';st.query='';navigate('wrong');break;
     case'print':window.print();break;
     case'copyAllNotes':copy(QUESTIONS.filter(q=>q.type==='short'&&(!st.chapter||q.chapter===st.chapter)).map(q=>`${q.id} — ${q.question}\n${q.model}\n講義：${q.source}\n`).join('\n'));break;
