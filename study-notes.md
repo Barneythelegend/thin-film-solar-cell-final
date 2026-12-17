@@ -2,21 +2,9 @@
 
 星等為複習優先度，非教師公布出題機率。頁碼為 PDF 頁序。
 
-## Solar Cell-Review.pdf｜p.1–14｜★★ 光與光電效應
 
-E = hc/λ = 1240/λ(nm) eV。頻率決定單一光子能量，強度決定光子數。光電效應電子逸出材料，光伏效應電子留在材料內並被收集。逸出須克服功函數。
 
-## Solar Cell-Review.pdf｜p.15–28｜★★★ 能隙與 PN 接面
 
-光子能量 ≥ Eg 才能跨能隙激發。P 摻雜為 n 型、B 為 p 型。電子由 N 擴散至 P，留下固定離子；內建電場 N→P，電子受力 P→N，電洞反向。
-
-## Solar Cell-Review.pdf｜p.29–45｜★★★ 製程與量測
-
-CZ 拉晶製單晶；表面粗化及 ARC 降低反射。開路 I=0，短路 V=0。PCE=Voc×Jsc×FF/Pin；EQE 以入射光子為分母，IQE 以吸收光子為分母。電極遮光、反射、穿透造成光學損失。
-
-## Solar Cell-Review.pdf｜p.46–53｜★★★ SQ 極限與復合
-
-單接面 SQ 極限約 33.7%；低於 Eg 的光子無法吸收，超過 Eg 的能量熱化。多接面分配光譜；區分 radiative、SRH、Auger 復合。
 
 ## Week 8 – PolySi｜p.6–8｜★★★ Casting 與缺陷
 
@@ -57,3 +45,6 @@ A=MA/FA/Cs；B=Pb/Sn；X=I/Br/Cl。正常 n-i-p：TiO2 ETL、Spiro-OMeTAD HTL；
 ## Emerging Solar Cells｜p.71–76｜★★★ 優勢與穩定性
 
 低溫製程、可調 Eg、長擴散長度、高效率；tandem 利用可調能隙。傳輸層 UV/酸性/碘離子影響；吸收層熱分解、相變、離子遷移、光；金屬電極形成金屬鹵化物；封裝降低氧水侵入。
+## Emerging Solar Cells｜p.52–55｜★★★ Polaron 加強
+
+Landau 1933；準粒子 = 電荷＋晶格變形；強電荷－聲子耦合可能自陷、提高移動能障。電荷重新分布使鍵長、鍵角及核位置改變，降低總能量；HOMO–LUMO gap 內出現新能階。Hopping 依賴電子波函數重疊。

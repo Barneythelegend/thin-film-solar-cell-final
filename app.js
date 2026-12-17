@@ -3,7 +3,7 @@
   const BANK=window.EXAM_BANK;
   if(!BANK || !Array.isArray(BANK.questions)) throw new Error('題庫資料載入失敗：questions-data.js');
   const QUESTIONS=BANK.questions, CHAPTERS=BANK.chapters, lookup=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
-  const STORAGE='thin-film-solar-cell-final-v1';
+  const STORAGE='thin-film-solar-cell-final-v3';
   const clean={view:'practice',chapter:0,type:'all',difficulty:'all',query:'',index:0,checked:{},answers:{},drafts:{},records:{},wrong:[],bookmarks:[],exam:null,examScope:'all'};
   let loaded={};try{loaded=JSON.parse(localStorage.getItem(STORAGE)||'{}')||{}}catch(e){}
   const st={...clean,...loaded};st.checked=st.checked||{};st.answers=st.answers||{};st.drafts=st.drafts||{};st.records=st.records||{};st.wrong=Array.isArray(st.wrong)?st.wrong:[];st.bookmarks=Array.isArray(st.bookmarks)?st.bookmarks:[];
@@ -25,7 +25,7 @@
   function statBar(){let a=stats();return `<div class="statstrip"><div class="statbox"><div class="num">${QUESTIONS.length}</div><div class="meta">題目總數 / Questions</div></div><div class="statbox"><div class="num">${a.attempted}<span> / ${QUESTIONS.length}</span></div><div class="meta">已練習題數</div></div><div class="statbox"><div class="num">${a.rate}<span>%</span></div><div class="meta">最近一次答題正確率</div></div><div class="statbox"><div class="num">${a.wrong}</div><div class="meta">待重練錯題</div></div></div>`}
   function sourceLabel(q){return `<button class="source-link" data-action="source" data-id="${q.id}">📖 ${esc(q.file)} · PDF p.${esc(q.source)} ↗</button>`}
   function controlFilters(){return `<div class="panel side-panel"><h3>篩選練習範圍</h3><div class="filters">
-    <div><label class="filter-label" for="fchapter">CHAPTER / 章節</label><select class="filter-select" id="fchapter"><option value="0">全部 8 個主題</option>${CHAPTERS.map((c,i)=>`<option value="${i+1}" ${st.chapter===i+1?'selected':''}>${String(i+1).padStart(2,'0')} · ${esc(c)}</option>`).join('')}</select></div>
+    <div><label class="filter-label" for="fchapter">CHAPTER / 章節</label><select class="filter-select" id="fchapter"><option value="0">全部 7 個主題</option>${CHAPTERS.map((c,i)=>`<option value="${i+1}" ${st.chapter===i+1?'selected':''}>${String(i+1).padStart(2,'0')} · ${esc(c)}</option>`).join('')}</select></div>
     <div hidden><select id="ftype"><option value="all">全部</option></select></div>
     <div><label class="filter-label" for="fdiff">DIFFICULTY / 難度</label><select class="filter-select" id="fdiff"><option value="all">全部難度</option>${[1,2,3].map(n=>`<option value="${n}" ${String(st.difficulty)===String(n)?'selected':''}>${difficultyNames[n]}</option>`).join('')}</select></div>
     <form id="searchForm"><label class="filter-label" for="searchInput">SEARCH / 題目搜尋</label><input class="search-input" id="searchInput" placeholder="如 photon, Auger, PCE" value="${esc(st.query)}"><button class="button-secondary button-sm" style="width:100%;margin-top:8px" type="submit">搜尋題目</button></form>
@@ -61,7 +61,7 @@
     return `<section class="explanation" aria-label="答案與解析"><div class="explanation-head"><strong>ANSWER & EXPLANATION · 對答案 / 詳解</strong><span class="pill ${flags.right?'green':'gray'}">${q.type==='short'?'對照答案':'已批改'}</span></div><div class="explanation-body">${banner}<div class="mini-label" style="margin:15px 0 8px">${q.type==='short'?'ENGLISH MODEL ANSWER · 英文手寫標準答案':q.type==='calc'?'STEP-BY-STEP SOLUTION · 計算過程':'CORRECT ANSWER'}</div><div class="model-block" lang="en">${esc(q.model)}</div><div class="mini-label" style="margin:18px 0 5px">中文詳解</div><p>${esc(q.explain)}</p>${q.type==='short'?`<div class="flex-between" style="margin-top:18px"><div class="right-actions"><button class="button-primary button-sm" data-action="selfCorrect" data-id="${q.id}">✓ 我寫對了</button><button class="button-secondary button-sm" data-action="selfWrong" data-id="${q.id}">↺ 加入錯題</button></div><button class="button-quiet button-sm" data-action="copy" data-id="${q.id}">複製英文稿</button></div>${st.records[q.id]?`<p class="mini-muted">本題目前評估：${st.records[q.id].status==='correct'?'已掌握':'需要重練'}</p>`:''}`:''}</div></section>`;
   }
   function formatNumber(n){return Number(n.toFixed(4)).toLocaleString('en-US',{maximumFractionDigits:4})}
-  function renderPractice(){let pool=getPool();let s=stats();let title=st.view==='wrong'?'錯題重練 <em>Retry.</em>':'薄膜太陽能電池 <em>Exam Lab.</em>';let subtitle=st.view==='wrong'?'把之前答錯或自評不熟悉的題目重新做一遍；做對後會自動移出錯題清單。':'三份講義共 176 頁；英文四選一，附中文詳解及講義頁碼。';
+  function renderPractice(){let pool=getPool();let s=stats();let title=st.view==='wrong'?'錯題重練 <em>Retry.</em>':'薄膜太陽能電池 <em>Exam Lab.</em>';let subtitle=st.view==='wrong'?'把之前答錯或自評不熟悉的題目重新做一遍；做對後會自動移出錯題清單。':'兩份期末講義共 123 頁；英文四選一，附中文詳解及講義頁碼。';
     let top=header('QUESTION COLLECTION · 2026',title,subtitle)+(st.view==='practice'?statBar():'');
     if(pool.length===0)return top+`<div class="main-grid"><div>${emptyState(st.view==='wrong'?'目前沒有待重練的錯題！':'目前沒有符合篩選的題目。')}</div>${controlFilters()}</div>`;
     st.index=Math.min(Math.max(0,st.index),pool.length-1);let q=pool[st.index];let prev=st.index>0,next=st.index<pool.length-1;
@@ -93,9 +93,9 @@
   function selfAssess(id,ok){let q=lookup[id],a=st.view==='exam'?(st.exam.answers[id]||''):(st.drafts[id]||'');setRecord(id,ok,a,true);if(st.view==='exam'&&st.exam?.submitted){st.exam.manualCorrect??={};st.exam.manualCorrect[id]=ok}else if(st.view!=='exam'){st.checked[id]=true}render();toast(ok?'已標記為掌握題目':'已加入錯題清單')}
   function copy(s){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).then(()=>toast('已複製到剪貼簿')).catch(()=>fallbackCopy(s))}else fallbackCopy(s)}
   function fallbackCopy(s){const a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{document.execCommand('copy');toast('已複製到剪貼簿')}catch(e){toast('複製失敗：請手動選取文字')}a.remove()}
-  function showModal(type,q){modalRoot.innerHTML=`<div class="modal-backdrop" data-modal-close="1"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${type==='pdf'?'講義索引':'使用說明'}</h2><button class="close-modal" data-modal-close="1">×</button></div>${type==='pdf'?`<p>${q?esc(q.file)+' · PDF p.'+esc(q.source):'三份講義：Solar Cell-Review (53 頁)、Week 8 – PolySi (46 頁)、Emerging Solar Cells (77 頁)。'}</p><p>頁碼為 PDF 頁序。請開啟自己持有的對應講義；網站不附教授原始 PDF。</p>`:'<p>選章節後作答，按確認答案查看中文詳解。← → 換題、1–4 選項、Enter 確認。模擬考交卷後批改；錯題可重練。進度保存在本機。</p>'}</div></div>`}
+  function showModal(type,q){modalRoot.innerHTML=`<div class="modal-backdrop" data-modal-close="1"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${type==='pdf'?'講義索引':'使用說明'}</h2><button class="close-modal" data-modal-close="1">×</button></div>${type==='pdf'?`<p>${q?esc(q.file)+' · PDF p.'+esc(q.source):'兩份期末講義：Week 8 – PolySi (46 頁)、Emerging Solar Cells (77 頁)。'}</p><p>頁碼為 PDF 頁序。請開啟自己持有的對應講義；網站不附教授原始 PDF。</p>`:'<p>選章節後作答，按確認答案查看中文詳解。← → 換題、1–4 選項、Enter 確認。模擬考交卷後批改；錯題可重練。進度保存在本機。</p>'}</div></div>`}
   function download(name,body,type='application/json'){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([body],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-  function importProgress(){let input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{let data=JSON.parse(await input.files[0].text());if(data._format!=='thin-film-solar-cell-final-v1')throw new Error('匯入檔格式不符');if(!confirm('要以匯入紀錄取代目前本機進度嗎？'))return;Object.assign(st,data.state||{});st.view='progress';st.exam=null;render();toast('已匯入學習進度')}catch(e){toast('匯入失敗：'+e.message)}};input.click()}
+  function importProgress(){let input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{let data=JSON.parse(await input.files[0].text());if(data._format!=='thin-film-solar-cell-final-v3')throw new Error('匯入檔格式不符');if(!confirm('要以匯入紀錄取代目前本機進度嗎？'))return;Object.assign(st,data.state||{});st.view='progress';st.exam=null;render();toast('已匯入學習進度')}catch(e){toast('匯入失敗：'+e.message)}};input.click()}
   function action(a,e){let id=e?.dataset?.id;let q=id?lookup[id]:null;switch(a){
     case'choose':choice(id,Number(e.dataset.val));break;
     case'check':practiceCheck(id);break;
@@ -122,7 +122,7 @@
     case'print':window.print();break;
     case'copyAllNotes':copy(QUESTIONS.filter(q=>q.type==='short'&&(!st.chapter||q.chapter===st.chapter)).map(q=>`${q.id} — ${q.question}\n${q.model}\n講義：${q.source}\n`).join('\n'));break;
     case'notesAll':{let notes=[...document.querySelectorAll('.note')];let open=notes.every(x=>x.open);notes.forEach(x=>x.open=!open)}break;
-    case'export':download('solar-cell-progress.json',JSON.stringify({_format:'thin-film-solar-cell-final-v1',exported:new Date().toISOString(),state:st},null,2));toast('已匯出 JSON 進度檔');break;
+    case'export':download('solar-cell-progress.json',JSON.stringify({_format:'thin-film-solar-cell-final-v3',exported:new Date().toISOString(),state:st},null,2));toast('已匯出 JSON 進度檔');break;
     case'import':importProgress();break;
     case'clearProgress':if(confirm('確定永久清除本瀏覽器的全部題目紀錄嗎？此動作不可復原，建議先匯出。')){st.checked={};st.answers={};st.drafts={};st.records={};st.wrong=[];st.bookmarks=[];st.exam=null;render();toast('已清空本機進度')}break;
   }}

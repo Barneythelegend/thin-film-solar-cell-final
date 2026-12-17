@@ -1,3 +1,3 @@
-# Thin Film Solar Cell Final
+# Thin Film Solar Cell Final v3
 
-187 題四選一、8 章、14 組複習筆記。將本資料夾所有檔案上傳 GitHub repository 根目錄，Settings → Pages → Deploy from a branch → main / (root)。不需 npm 或後端。原始 PDF 不隨網站發布。模擬考 30 題為練習設定，非正式考試題數。
+73 題四選一，7 章。僅兩份期末講義（123 頁）。移除期中考 124 題，新增 10 題 Polaron/Hopping。覆蓋 GitHub 根目錄全部檔案。新版使用獨立本機進度，避免舊題目紀錄混入。
